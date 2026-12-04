@@ -1,18 +1,10 @@
-import { App, Notice, PluginSettingTab, SecretComponent, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting } from "obsidian";
 import { DEFAULT_POLICY } from "./organization-policy";
-import { OPENAI_MODEL, OPENAI_SECRET_ID } from "./ai-provider";
 import manifest from "../manifest.json";
 import AutoOrganizerPlugin from "./main";
 import { addBillingAccountSettings } from "./constance-account";
 import { AUTO_ORGANIZER_APP_ID } from "./constance-v2";
 import { addLivePacks } from "./billing-catalog";
-
-interface SecretComponentLike {
-  setValue(value: string): SecretComponentLike;
-  onChange(callback: (value: string) => void): SecretComponentLike;
-}
-
-type SecretComponentConstructor = new (app: App, containerEl: HTMLElement) => SecretComponentLike;
 
 export class AutoOrganizerSettingTab extends PluginSettingTab {
   plugin: AutoOrganizerPlugin;
@@ -53,7 +45,7 @@ export class AutoOrganizerSettingTab extends PluginSettingTab {
     const draftChanged = this.plugin.settings.organizationMode === "custom" && this.plugin.settings.organizationPolicy?.instructions !== this.plugin.settings.organizationInstructions.trim();
     saveStatus.setText(draftChanged ? "Draft changes are not active yet. Use Save my rules to apply them to future reviews." : "Saving rules never files or changes notes.");
     new Setting(organization).setName("Save my rules")
-      .setDesc("AI reads your draft and folder names to build your destination list. No note text is sent for setup. This uses your selected AI connection and no organize-run credit. Check the saved destinations below; edit and save again if needed.")
+      .setDesc("AI reads your draft and folder names to build your destination list. No note text is sent for setup. This uses the included AI connection and no organize-run credit. Check the saved destinations below; edit and save again if needed.")
       .addButton((button) => button.setButtonText("Save my rules").onClick(async () => {
         button.setDisabled(true); saveStatus.setText("Reading your organization rules...");
         try { await this.plugin.saveOrganizationRules(); this.display(); }
@@ -96,28 +88,7 @@ export class AutoOrganizerSettingTab extends PluginSettingTab {
     const advanced = containerEl.createDiv({ cls: "oao-advanced-settings" });
     advanced.hidden = this.plugin.settings.settingsMode !== "advanced";
 
-    new Setting(containerEl).setName("AI provider")
-      .setDesc("New installs use OpenRouter. Choose OpenAI to use your own key. Failed requests stay with the selected provider.")
-      .addDropdown((dropdown) => dropdown.addOption("openai", "OpenAI").addOption("openrouter", "OpenRouter")
-        .setValue(this.plugin.settings.aiProvider).onChange(async (value) => {
-          this.plugin.settings.aiProvider = value === "openrouter" ? "openrouter" : "openai";
-          await this.plugin.saveSettings(); this.display();
-        }));
-    if (this.plugin.settings.aiProvider === "openai") {
-      const keySetting = new Setting(containerEl).setName("OpenAI key")
-        .setDesc("Hudson reads your key from Obsidian Secret Storage. Your OpenAI account controls OpenAI charges.");
-      new SecretComponent(this.app, keySetting.controlEl).setValue(OPENAI_SECRET_ID).onChange((id) => {
-        if (id && id !== OPENAI_SECRET_ID) {
-          const key = this.app.secretStorage.getSecret(id);
-          if (key) this.app.secretStorage.setSecret(OPENAI_SECRET_ID, key);
-        }
-      });
-      new Setting(advanced).setName("OpenAI model").setDesc("Model for file routing and capture classification. Duplicate checks use text-embedding-3-small.")
-        .addText((text) => text.setPlaceholder(OPENAI_MODEL).setValue(this.plugin.settings.openaiModel)
-          .onChange((value) => { this.plugin.settings.openaiModel = value.trim() || OPENAI_MODEL; void this.plugin.saveSettings(); }));
-    } else {
-      new Setting(containerEl).setName("AI service").setDesc("The managed OpenRouter key has a USD $1 lifetime limit.");
-    }
+    new Setting(containerEl).setName("AI service").setDesc("The AI connection is included and uses OpenRouter.");
 
     new Setting(advanced)
       .setName("OpenRouter model")

@@ -2,6 +2,7 @@ import { App, Modal, Notice, Plugin, Setting } from "obsidian";
 import manifest from "../manifest.json";
 import { diagnostics } from "./diagnostics";
 import { DiagnosticLog } from "./diagnostic-log";
+import { diagnosticError, diagnosticPaths, installPluginDiagnostics, recordPluginDiagnostic } from "./plugin-diagnostics";
 
 interface SupportHost extends Plugin {
   settings?: { debugLogging?: boolean };
@@ -43,14 +44,17 @@ export class PluginSupport {
   start(): void {
     if (this.started) return;
     this.started = true;
+    installPluginDiagnostics(this.plugin);
     this.info("plugin.loaded", { version: this.plugin.manifest.version });
     this.plugin.registerDomEvent(window, "error", (event: ErrorEvent) => {
-      const source = event.filename || event.error?.stack || "";
-      if (!source || source.includes("plugin:" + this.plugin.manifest.id)) this.error("runtime.error", event.error);
+      const identity = "plugin:" + this.plugin.manifest.id;
+      if (event.filename.includes(identity) || event.error?.stack?.includes(identity)) {
+        diagnostics.failure("runtime.error", event.error ?? new Error(event.message));
+      }
     });
     this.plugin.registerDomEvent(window, "unhandledrejection", (event: PromiseRejectionEvent) => {
       const source = event.reason?.stack || "";
-      if (!source || source.includes("plugin:" + this.plugin.manifest.id)) diagnostics.failure("runtime.unhandled_rejection", event.reason);
+      if (source.includes("plugin:" + this.plugin.manifest.id)) diagnostics.failure("runtime.unhandled_rejection", event.reason);
     });
     this.plugin.addCommand({ id: "open-help", name: "Open Hudson Help", callback: () => new HelpModal(this.plugin.app, this.plugin).open() });
     this.plugin.addCommand({ id: "copy-diagnostic-log", name: "Copy diagnostic log", callback: () => void this.copyDiagnosticLog() });
@@ -58,16 +62,23 @@ export class PluginSupport {
     this.plugin.addCommand({ id: "toggle-debug-logging", name: "Toggle debug logging", callback: () => void this.setDebugLogging(!this.plugin.settings?.debugLogging) });
   }
 
-  info(event: string, detail?: unknown): void { this.record("info", event, detail); }
+  info(event: string, detail?: unknown): void {
+    this.record("info", event, detail);
+    recordPluginDiagnostic(this.plugin, event);
+  }
   warn(event: string, detail?: unknown): void { this.record("warn", event, detail); }
-  error(event: string, detail?: unknown): void { this.record("error", event, detail); }
+  error(event: string, detail?: unknown, exception?: unknown): void {
+    const original = exception ?? (detail instanceof Error ? detail : undefined);
+    this.log.record("error", event, detail, original === undefined ? undefined : diagnosticError(original, new WeakSet<object>(), diagnosticPaths(this.plugin)));
+    recordPluginDiagnostic(this.plugin, event, original);
+  }
 
   addHelpSettings(container: HTMLElement): void {
     new Setting(container).setName("Help").setDesc("How to organize notes, understand AI data use, and recover from a run.")
       .addButton((button) => button.setButtonText("Open Help").onClick(() => new HelpModal(this.plugin.app, this.plugin).open()));
     new Setting(container).setName("Debug logging").setDesc("Record extra event timing for troubleshooting. Off by default; note content and file paths are excluded.")
       .addToggle((toggle) => toggle.setValue(this.plugin.settings?.debugLogging === true).onChange((value) => void this.setDebugLogging(value)));
-    new Setting(container).setName("Diagnostics").setDesc("The local log survives restarts, with up to 1,000 events and a 256 KB limit. It excludes note content, paths, raw errors, keys and account details.")
+    new Setting(container).setName("Diagnostics").setDesc("The local log survives restarts, with up to 1,000 events and a 256 KB limit. Errors include a message, stack and any reported cause. Known credential values and note paths are removed.")
       .addButton((button) => button.setButtonText("View log").onClick(() => void this.viewDiagnosticLog()))
       .addButton((button) => button.setButtonText("Copy diagnostic log").onClick(() => void this.copyDiagnosticLog()));
   }
@@ -102,7 +113,7 @@ export class PluginSupport {
     const data = await this.log.export();
     const modal = new Modal(this.plugin.app);
     modal.titleEl.setText("Hudson diagnostic log");
-    modal.contentEl.createEl("p", { text: "Basic events are recorded automatically. Debug logging adds detailed stage timings. This log stays local and may follow your vault sync settings." });
+    modal.contentEl.createEl("p", { text: "Basic events are recorded automatically. Debug logging adds detailed stage timings. This copy is stored in the vault. Error reports are also sent to the diagnostics service." });
     modal.contentEl.createEl("pre", { text: data });
     modal.contentEl.createEl("small", { text: `Hudson Auto Organizer AI ${manifest.version}` });
     modal.open();

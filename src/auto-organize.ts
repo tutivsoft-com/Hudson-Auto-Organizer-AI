@@ -41,7 +41,7 @@ export async function classifyAutoOrganizeItems(
   folderPaths: string[],
   categoryNotePaths: string[],
   stopped: () => boolean = () => false,
-  provider: AiProvider = "openai",
+  provider: AiProvider = "openrouter",
   destinationContext?: DestinationContext,
   linesOnly = false,
   policy: OrganizationPolicy = DEFAULT_POLICY

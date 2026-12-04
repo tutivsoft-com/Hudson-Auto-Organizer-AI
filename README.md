@@ -2,6 +2,10 @@
 
 Organize notes with per-vault folder rules, manual filing, optional move learning and AI routing. This plugin is desktop-only.
 
+## Preparing version 3.16.14
+
+Uses the owner-funded OpenRouter connection for all AI actions and improves runtime diagnostics. Local build and tests passed. Community publication is pending.
+
 ## Use
 
 Enable the plugin and open its settings. Keep the PARA default or save your own organization rules. Right-click a note, selection or folder to choose manual destinations, organize with AI or inspect duplicates. Preview files and lines before applying, or choose the automatic folder workflow in settings. Stop leaves remaining items pending. Use Undo last Auto Organize run to restore supported changes; later edits are protected.
@@ -10,15 +14,15 @@ Manual destinations and line filing work without AI credits. Exact duplicate che
 
 ## AI and accounts
 
-Configure your own OpenAI key through Obsidian Secret Storage, or choose OpenRouter in settings. OpenRouter is the default provider for new installations. The managed OpenRouter key has a USD $1 lifetime limit with no reset. Existing saved provider choices are preserved. AI routing sends bounded note excerpts and relevant destination excerpts to the selected provider. Duplicate similarity checks send selected excerpts for embeddings. Organization rules are saved separately for each vault. No owner rules or provider credentials are included in the public package.
+AI actions use the owner-funded OpenRouter connection. Personal API keys, provider choices and endpoint overrides are ignored. AI routing sends bounded note excerpts and relevant destination excerpts to OpenRouter. Duplicate similarity checks send selected excerpts for embeddings. Organization rules are saved separately for each vault. Owner rules and plaintext provider credentials are excluded from the public package.
 
 AI planning uses a connected Constance account and organize-run credits, including planning cancelled after a response. Manual filing and local duplicate previews do not use AI credits. Current offers and balances come from Constance at https://app.tutivsoft.com. Open the checkout link returned by that service. A browser return alone does not grant credits.
 
 ## Privacy and recovery
 
-Settings, session credentials, rules and undo history are stored locally. Notes stay local except the excerpts sent for requested AI actions. Account requests do not include note bodies. Anonymous fixed-name usage events use the existing analytics service. Diagnostic logs stay local unless you copy and share them. Do not share keys or session tokens.
+Settings, session credentials, rules and undo history are stored locally. Notes stay local except the excerpts sent for requested AI actions. Account requests do not include note bodies. Anonymous fixed-name usage events use the existing analytics service. The local diagnostic buffer is separate from automatic startup and plugin error reports sent to Datadog. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; failure details can include paths or content. Do not share keys or session tokens.
 
-## Release 3.16.9
+## Earlier release 3.16.9
 
 Improves settings and deferred review. Limits the excerpts used in organization workflows. [Release on GitHub](https://github.com/tutivsoft-com/Hudson-Auto-Organizer-AI/releases/tag/3.16.9).
 

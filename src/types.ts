@@ -43,11 +43,9 @@ export interface AutoOrganizerSettings {
   organizationInstructions: string;
   organizationPolicy: OrganizationPolicy | null;
   organizationNeedsSetup: boolean;
-  openRouterSecretName: string;
   debugLogging: boolean;
   model: string;
-  aiProvider: "openai" | "openrouter";
-  openaiModel: string;
+  aiProvider: "openrouter";
   rulesFilePath: string;
   lineDestinationFolder: string;
   excludedFolders: string;
@@ -81,11 +79,9 @@ export const DEFAULT_SETTINGS: AutoOrganizerSettings = {
   organizationInstructions: "",
   organizationPolicy: null,
   organizationNeedsSetup: false,
-  openRouterSecretName: "",
   debugLogging: false,
   model: "~deepseek/deepseek-v4-flash-latest",
   aiProvider: "openrouter",
-  openaiModel: "gpt-6-luna",
   rulesFilePath: "Auto Organizer Rules.md",
   lineDestinationFolder: "Projects, Areas, Resources",
   excludedFolders: "",

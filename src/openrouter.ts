@@ -82,11 +82,11 @@ export async function suggestDestination(request: RoutingRequest): Promise<Routi
       { role: "user", content: JSON.stringify(userData) }
     ]
   };
-  const params = aiRequest(request.provider || "openai", request.apiKey, "chat/completions", body);
-  diagnostics.event("ai.routing", { provider: request.provider || "openai" });
+  const params = aiRequest(request.provider || "openrouter", request.apiKey, "chat/completions", body);
+  diagnostics.event("ai.routing", { provider: request.provider || "openrouter" });
   const response = await diagnostics.request("network.ai.routing", requestUrl, params);
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`${providerName(request.provider || "openai")} returned HTTP ${response.status}.`);
+    throw new Error(`${providerName(request.provider || "openrouter")} returned HTTP ${response.status}.`);
   }
 
   const payload = response.json as {
@@ -94,7 +94,7 @@ export async function suggestDestination(request: RoutingRequest): Promise<Routi
   };
   const raw = payload.choices?.[0]?.message?.content;
   const content = Array.isArray(raw) ? raw.map((part) => part.text ?? "").join("\n") : raw;
-  if (!content) throw new Error(`${providerName(request.provider || "openai")} returned no routing suggestion.`);
+  if (!content) throw new Error(`${providerName(request.provider || "openrouter")} returned no routing suggestion.`);
 
   const jsonText = content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
   const parsed = JSON.parse(jsonText) as Partial<RoutingSuggestion>;

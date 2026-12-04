@@ -5,7 +5,7 @@ import { findFolderByPath, isExcludedPath, listFolders, matchFolderPhrase, norma
 import { commandIncludesAttachments, createRulesTemplate, extractDestinationPhrase, parseRules, resolveLearnedMove, resolveRule } from "./rules";
 import { suggestDestination } from "./openrouter";
 import { getAiConnection } from "./ai-connection";
-import { OPENAI_MODEL, providerName } from "./ai-provider";
+import { providerName } from "./ai-provider";
 import { initializeMatomo, matomoFor } from "./matomo-plugin";
 import { PluginSupport } from "./plugin-support";
 import { rankPopularDestinations } from "./move-context";
@@ -131,8 +131,7 @@ export default class AutoOrganizerPlugin extends Plugin {
       lastAutoOrganizeDeferred: Array.isArray(saved?.lastAutoOrganizeDeferred) ? saved.lastAutoOrganizeDeferred : [],
       lastAutoOrganizeReportPath: typeof saved?.lastAutoOrganizeReportPath === "string" ? saved.lastAutoOrganizeReportPath : "",
       lastAutoOrganizeSourceFolder: typeof saved?.lastAutoOrganizeSourceFolder === "string" ? saved.lastAutoOrganizeSourceFolder : "",
-      aiProvider: saved?.aiProvider === "openai" ? "openai" : DEFAULT_SETTINGS.aiProvider,
-      openaiModel: typeof saved?.openaiModel === "string" && saved.openaiModel.trim() ? saved.openaiModel.trim() : OPENAI_MODEL,
+      aiProvider: "openrouter",
       organizeWorkflow: saved?.organizeWorkflow === "automatic" ? "automatic" : "preview",
       settingsMode: saved?.settingsMode === "advanced" ? "advanced" : "simple",
       debugLogging: saved?.debugLogging === true,
@@ -151,6 +150,8 @@ export default class AutoOrganizerPlugin extends Plugin {
       constanceDeviceId: typeof saved?.constanceDeviceId === "string" ? saved.constanceDeviceId : "",
       operationJournal: Array.isArray(saved?.operationJournal) ? saved.operationJournal : []
     };
+    // Retired personal-provider settings never supply the shared AI connection.
+    for (const field of ["openaiModel", "openRouterSecretName", "apiKey", "openAiApiKey"]) delete (this.settings as unknown as Record<string, unknown>)[field];
     if (saved?.organizationMode === "custom") {
       try { this.settings.organizationPolicy = validatePolicy(saved.organizationPolicy); }
       catch { this.settings.organizationNeedsSetup = true; }

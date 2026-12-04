@@ -101,7 +101,7 @@ export async function findDuplicatePairs(
   candidates: CandidatePair[],
   model: string | undefined = undefined,
   stopped: () => boolean = () => false,
-  provider: AiProvider = "openai"
+  provider: AiProvider = "openrouter"
 ): Promise<DuplicatePair[]> {
   const fileIndices = [...new Set(candidates.flatMap((pair) => [pair.firstIndex, pair.secondIndex]))].sort((a, b) => a - b);
   const embeddings = new Map<number, number[]>();
@@ -110,7 +110,7 @@ export async function findDuplicatePairs(
     if (stopped()) return [];
     const indices = fileIndices.slice(start, start + EMBEDDING_BATCH_SIZE);
     const batch = indices.map((index) => excerpts[index]);
-    const params = aiRequest(provider, apiKey, "embeddings", { model: model || (provider === "openai" ? "text-embedding-3-small" : DEFAULT_EMBEDDING_MODEL), input: batch, encoding_format: "float" });
+    const params = aiRequest(provider, apiKey, "embeddings", { model: model || (provider === "openrouter" ? "text-embedding-3-small" : DEFAULT_EMBEDDING_MODEL), input: batch, encoding_format: "float" });
     diagnostics.event("ai.embedding_batch", { provider, count: batch.length, batch: Math.floor(start / EMBEDDING_BATCH_SIZE) + 1 });
     const response = await diagnostics.request("network.ai.embeddings", requestUrl, params);
     if (stopped()) return [];

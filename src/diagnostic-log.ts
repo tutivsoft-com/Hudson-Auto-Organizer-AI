@@ -1,7 +1,7 @@
 export const LOG_LIMIT = 1000;
 export const LOG_BYTES = 256 * 1024;
 type Detail = Record<string, string | number>;
-export interface LogEntry { at: string; session: string; version: string; level: string; event: string; detail: Detail; }
+export interface LogEntry { at: string; session: string; version: string; level: string; event: string; detail: Detail; error?: unknown; }
 export interface LogStorage {
   exists(path: string): Promise<boolean>;
   stat(path: string): Promise<{ size: number } | null>;
@@ -57,7 +57,7 @@ export class DiagnosticLog {
       for (const entry of data.entries.slice(-LOG_LIMIT)) {
         if (!entry || typeof entry.at !== "string" || !Number.isFinite(Date.parse(entry.at)) || !uuid.test(entry.session) || !version.test(entry.version) || !["info", "warn", "error"].includes(entry.level)) continue;
         previous.push({ at: new Date(entry.at).toISOString(), session: entry.session, version: entry.version, level: entry.level,
-          event: this.eventName(entry.event), detail: safeDetail(entry.detail) });
+          event: this.eventName(entry.event), detail: safeDetail(entry.detail), ...(entry.level === "error" && entry.error !== undefined ? { error: entry.error } : {}) });
       }
       this.entries = [...previous, ...this.entries];
       this.dropped += Number.isSafeInteger(data.dropped) && data.dropped >= 0 ? data.dropped : 0;
@@ -69,9 +69,9 @@ export class DiagnosticLog {
     return typeof value === "string" && /^[a-z0-9_.]{1,96}$/i.test(value) ? value : "event.omitted";
   }
 
-  record(level: "info" | "warn" | "error", event: string, detail?: unknown): void {
+  record(level: "info" | "warn" | "error", event: string, detail?: unknown, error?: unknown): void {
     if (this.closed) return;
-    this.entries.push({ at: new Date().toISOString(), session: this.session, version: this.appVersion, level, event: this.eventName(event), detail: safeDetail(detail) });
+    this.entries.push({ at: new Date().toISOString(), session: this.session, version: this.appVersion, level, event: this.eventName(event), detail: safeDetail(detail), ...(error !== undefined ? { error } : {}) });
     this.revision++;
     this.trim();
     if (!this.timer) this.timer = setTimeout(() => { this.timer = undefined; void this.flush(); }, 250);
@@ -89,7 +89,7 @@ export class DiagnosticLog {
       const count = Math.max(1, Math.ceil(this.entries.length / 10));
       this.entries.splice(0, count); this.dropped += count;
     } while (this.entries.length);
-    return result;
+    return JSON.stringify({ format: 1, plugin: this.plugin, version: this.appVersion, dropped: this.dropped, entries: [] });
   }
 
   async export(): Promise<string> {
