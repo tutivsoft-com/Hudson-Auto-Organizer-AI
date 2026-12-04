@@ -2,9 +2,9 @@
 
 Organize notes with per-vault folder rules, manual filing, optional move learning and AI routing. This plugin is desktop-only.
 
-## Preparing version 3.16.14
+## Release 3.16.14
 
-Uses the owner-funded OpenRouter connection for all AI actions and improves runtime diagnostics. Local build and tests passed. Community publication is pending.
+Uses the owner-funded OpenRouter connection for all AI actions and improves runtime diagnostics. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/Hudson-Auto-Organizer-AI/releases/tag/3.16.14) and confirmed in Obsidian Community on 4 December 2026.
 
 ## Use
 
