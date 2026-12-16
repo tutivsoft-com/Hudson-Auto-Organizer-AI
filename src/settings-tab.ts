@@ -94,12 +94,8 @@ export class AutoOrganizerSettingTab extends PluginSettingTab {
       .setName("OpenRouter model")
       .setDesc("Model for routing and classification using full allowed paths, bounded source samples and short examples from relevant destination files. Organization rules constrain every result.")
       .addText((text) => text
-        .setPlaceholder("~deepseek/deepseek-v4-flash-latest")
-        .setValue(this.plugin.settings.model)
-        .onChange((value) => {
-          this.plugin.settings.model = value.trim() || "~deepseek/deepseek-v4-flash-latest";
-          void this.plugin.saveSettings();
-        }));
+        .setValue("~openai/gpt-luna-latest")
+        .setDisabled(true));
 
     new Setting(advanced)
       .setName("Markdown rules file")

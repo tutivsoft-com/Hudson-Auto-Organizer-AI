@@ -4,8 +4,8 @@ import type { AutoOrganizerSettings } from "./types";
 import { getOpenRouterApiKey } from "./openrouter";
 import { AiProvider, OPENROUTER_MODEL } from "./ai-provider";
 
-export async function getAiConnection(_app: App, settings: AutoOrganizerSettings, _pluginDir?: string): Promise<{ apiKey: string; provider: AiProvider; model: string }> {
+export async function getAiConnection(_app: App, _settings: AutoOrganizerSettings, _pluginDir?: string): Promise<{ apiKey: string; provider: AiProvider; model: string }> {
   const provider = "openrouter";
   diagnostics.event("ai.connection", { provider });
-  return { provider, apiKey: await getOpenRouterApiKey(), model: settings.model || OPENROUTER_MODEL };
+  return { provider, apiKey: await getOpenRouterApiKey(), model: OPENROUTER_MODEL };
 }

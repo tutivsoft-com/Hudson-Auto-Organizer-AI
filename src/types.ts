@@ -80,7 +80,7 @@ export const DEFAULT_SETTINGS: AutoOrganizerSettings = {
   organizationPolicy: null,
   organizationNeedsSetup: false,
   debugLogging: false,
-  model: "~deepseek/deepseek-v4-flash-latest",
+  model: "~openai/gpt-luna-latest",
   aiProvider: "openrouter",
   rulesFilePath: "Auto Organizer Rules.md",
   lineDestinationFolder: "Projects, Areas, Resources",
