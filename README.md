@@ -2,6 +2,8 @@
 
 Organize notes with per-vault folder rules, manual filing, optional move learning and AI routing. This plugin is desktop-only.
 
+The [17 December desktop checks](docs/ui-verification/2026-12-17/README.md) cover the 3.16.15 development snapshot on main. The latest published release verified on that date was 3.16.14.
+
 ## Release 3.16.14
 
 Uses the owner-funded OpenRouter connection for all AI actions and improves runtime diagnostics. Local build and tests passed. [Published on GitHub](https://github.com/tutivsoft-com/Hudson-Auto-Organizer-AI/releases/tag/3.16.14) and confirmed in Obsidian Community on 4 December 2026.
@@ -19,6 +21,8 @@ AI actions use the owner-funded OpenRouter connection. Personal API keys, provid
 AI planning uses a connected Constance account and organize-run credits, including planning cancelled after a response. Manual filing and local duplicate previews do not use AI credits. Current offers and balances come from Constance at https://app.tutivsoft.com. Open the checkout link returned by that service. A browser return alone does not grant credits.
 
 ## Privacy and recovery
+
+For single-note AI routing, **Send note text for AI routing** controls whether to include note and destination excerpts. Requests still include the instruction, file name and folder paths. With **Learn from my file moves** enabled, prior examples can include file names, source and destination folders, and move counts. Folder planning, line suggestions and similarity checks use their own inputs.
 
 Settings, session credentials, rules and undo history are stored locally. Notes stay local except the excerpts sent for requested AI actions. Account requests do not include note bodies. Anonymous fixed-name usage events use the existing analytics service. The local diagnostic buffer is separate from automatic startup and plugin error reports sent to Datadog. Reports include the plugin version, platform, error details and recent action names. Credentials are redacted; failure details can include paths or content. Do not share keys or session tokens.
 
